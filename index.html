@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#1e293b">
+  <title>Shape GPT · IA Fitness Personalizada</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 16px;
+      color: #1e293b;
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    
+    /* Página Inicial */
+    .welcome-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      animation: fadeIn 0.5s ease;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    .welcome-card {
+      background: white;
+      border-radius: 32px;
+      padding: 32px 24px;
+      margin: 20px;
+      max-width: 400px;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+      animation: slideUp 0.5s ease;
+    }
+    
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    
+    .welcome-card h1 {
+      font-size: 2rem;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    
+    .welcome-card .sub {
+      text-align: center;
+      color: #64748b;
+      margin-bottom: 32px;
+    }
+    
+    .welcome-card input {
+      width: 100%;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      font-size: 16px;
+      transition: all 0.3s;
+      font-family: inherit;
+    }
+    
+    .welcome-card input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+    }
+    
+    .welcome-card button {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      border: none;
+      border-radius: 16px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      font-family: inherit;
+    }
+    
+    .welcome-card button:active {
+      transform: scale(0.98);
+    }
+    
+    /* Main App - inicialmente escondido */
+    .main-app {
+      display: none;
+    }
+    
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-weight: 700;
+      color: white;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+    }
+    
+    .card {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(10px);
+      padding: 18px 20px;
+      border-radius: 24px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+      border: 1px solid rgba(255,255,255,0.3);
+      transition: transform 0.2s;
+    }
+    
+    .card:active {
+      transform: scale(0.99);
+    }
+    
+    input, button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 8px;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      font-size: 16px;
+      transition: all 0.2s;
+      background: white;
+      font-family: inherit;
+    }
+    
+    input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102,126,234,0.15);
+    }
+    
+    button {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+    }
+    
+    button:active {
+      transform: scale(0.98);
+    }
+    
+    .ai-response {
+      margin-top: 15px;
+      padding: 16px;
+      background: #f8fafc;
+      border-radius: 20px;
+      border-left: 6px solid #667eea;
+      font-size: 14.5px;
+      line-height: 1.6;
+      white-space: pre-line;
+      color: #0f172a;
+    }
+    
+    h3 {
+      font-size: 1.1rem;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .badge {
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 12px;
+      padding: 2px 10px;
+      border-radius: 50px;
+      margin-left: 8px;
+    }
+    
+    .small-note {
+      font-size: 12px;
+      color: rgba(255,255,255,0.8);
+      margin-top: 16px;
+      text-align: center;
+    }
+    
+    /* Scroll suave para iOS */
+    .scrollable {
+      -webkit-overflow-scrolling: touch;
+    }
+  </style>
+</head>
+<body>
+  <!-- Página Inicial -->
+  <div class="welcome-screen" id="welcomeScreen">
+    <div class="welcome-card">
+      <h1>🎯 Shape GPT</h1>
+      <div class="sub">Sua IA Fitness Personalizada</div>
+      <input type="text" id="welcomeNome" placeholder="Seu nome" autocomplete="off">
+      <input type="number" id="welcomeIdade" placeholder="Sua idade" autocomplete="off">
+      <button onclick="iniciarApp()">🚀 Começar jornada</button>
+    </div>
+  </div>
+
+  <!-- App Principal -->
+  <div class="container main-app" id="mainApp">
+    <h2>🎯 Shape GPT · Coach IA</h2>
+
+    <!-- PERFIL -->
+    <div class="card">
+      <h3>👤 Seu Perfil <span class="badge" id="statusPerfil">incompleto</span></h3>
+      <input id="peso" type="number" step="0.1" placeholder="Peso atual (kg)" value="">
+      <input id="altura" type="number" step="1" placeholder="Altura (cm)" value="">
+      <input id="objetivo" placeholder="Objetivo (ex: perder 5kg, ganhar massa)">
+      <button onclick="salvarDados()">💾 Salvar Dados</button>
+      <div id="resumoPerfil" class="ai-response" style="margin-top: 12px; background: #eef2ff; border-left-color: #4f46e5;"></div>
+    </div>
+
+    <!-- DIETA IA -->
+    <div class="card">
+      <h3>🥗 Dieta inteligente</h3>
+      <button onclick="gerarPlanoIA()">✨ Gerar plano alimentar</button>
+      <div id="plano" class="ai-response"></div>
+    </div>
+
+    <!-- TREINO IA -->
+    <div class="card">
+      <h3>🏋️ Treino personalizado</h3>
+      <button onclick="gerarTreinoIA()">⚡ Gerar treino do dia</button>
+      <div id="treino" class="ai-response"></div>
+    </div>
+
+    <!-- MOTIVAÇÃO IA -->
+    <div class="card">
+      <h3>🔥 Motivação diária</h3>
+      <button onclick="gerarMotivacaoIA()">💬 Me motive</button>
+      <div id="motivacao" class="ai-response" style="font-style: italic;"></div>
+    </div>
+
+    <!-- CHAT COACH -->
+    <div class="card">
+      <h3>💬 Chat Coach (com contexto)</h3>
+      <input id="chatInput" placeholder="Ex: estou desanimado, o que fazer?">
+      <button onclick="chatIA()">Enviar pergunta</button>
+      <div id="chatResposta" class="ai-response"></div>
+    </div>
+
+    <!-- ACOMPANHAMENTO -->
+    <div class="card">
+      <h3>📊 Acompanhamento de peso</h3>
+      <div style="display: flex; gap: 8px;">
+        <input id="novoPeso" type="number" step="0.1" placeholder="Novo peso (kg)" style="flex:2;">
+        <button onclick="addPeso()" style="margin-top: 8px; flex:1;">➕ Adicionar</button>
+      </div>
+      <div id="historico" class="ai-response" style="background: #ffffff;"></div>
+    </div>
+    <div class="small-note">Shape GPT · inteligência personalizada com IA</div>
+  </div>
+
+  <script>
+    // ---------- ESTADO GLOBAL ----------
+    let user = {
+      nome: '',
+      idade: null,
+      peso: null,
+      altura: null,
+      objetivo: ''
+    };
+    let pesos = [];
+    
+    // Banco de frases motivacionais (aleatórias)
+    const frasesMotivacionais = [
+      "💪 Lembre-se: o único mau treino é aquele que não aconteceu!",
+      "🌟 Cada gota de suor te aproxima do seu objetivo! Continue firme!",
+      "🏆 Acredite no processo. Resultados vêm com consistência!",
+      "🔥 Você é mais forte do que seus medos e mais capaz do que imagina!",
+      "🎯 Disciplina hoje, orgulho amanhã! Não desista!",
+      "⚡ O segredo não é a intensidade, mas a constância!",
+      "💫 Pequenas vitórias diárias constroem grandes conquistas!",
+      "🌅 Cada novo dia é uma nova chance para evoluir!",
+      "🤜 Seu corpo consegue, sua mente é quem precisa acreditar!",
+      "⭐ Você não veio até aqui para parar no meio do caminho!"
+    ];
+    
+    // ---------- INICIAR APP ----------
+    function iniciarApp() {
+      const nome = document.getElementById('welcomeNome').value.trim();
+      const idade = parseInt(document.getElementById('welcomeIdade').value);
+      
+      if (!nome || isNaN(idade) || idade < 1 || idade > 120) {
+        alert('Por favor, preencha seu nome e idade corretamente!');
+        return;
+      }
+      
+      user.nome = nome;
+      user.idade = idade;
+      
+      // Esconde tela de boas-vindas e mostra app
+      document.getElementById('welcomeScreen').style.display = 'none';
+      document.getElementById('mainApp').style.display = 'block';
+      
+      // Mensagem de boas-vindas personalizada
+      setTimeout(() => {
+        const motivacaoDiv = document.getElementById('motivacao');
+        motivacaoDiv.innerHTML = `🎉 Bem-vindo(a) ao Shape GPT, ${user.nome}! Complete seu perfil para começarmos sua jornada fitness personalizada. 🎉`;
+      }, 100);
+      
+      atualizarStatusPerfil();
+    }
+    
+    // ---------- ATUALIZA INTERFACE DE PERFIL ----------
+    function atualizarStatusPerfil() {
+      const statusSpan = document.getElementById('statusPerfil');
+      const resumoDiv = document.getElementById('resumoPerfil');
+      
+      if (user.nome && user.peso && user.altura && user.objetivo) {
+        statusSpan.innerText = '✅ completo';
+        statusSpan.style.background = '#dcfce7';
+        statusSpan.style.color = '#166534';
+        const imc = (user.peso / ((user.altura/100) ** 2)).toFixed(1);
+        resumoDiv.innerHTML = `👋 Olá, ${user.nome}! (${user.idade} anos)<br>📏 ${user.altura}cm · ⚖️ ${user.peso}kg · IMC ${imc}<br>🎯 Objetivo: ${user.objetivo}`;
+      } else {
+        statusSpan.innerText = '⚠️ incompleto';
+        statusSpan.style.background = '#fee2e2';
+        statusSpan.style.color = '#991b1b';
+        let msg = `👋 Olá, ${user.nome}! (${user.idade} anos)<br>`;
+        msg += 'Preencha peso, altura e objetivo para personalizar o Shape GPT.';
+        resumoDiv.innerHTML = msg;
+      }
+    }
+    
+    // ---------- SALVAR DADOS ----------
+    function salvarDados() {
+      const pesoInput = parseFloat(document.getElementById('peso').value);
+      const alturaInput = parseFloat(document.getElementById('altura').value);
+      const objetivoInput = document.getElementById('objetivo').value.trim();
+      
+      if (isNaN(pesoInput) || isNaN(alturaInput) || !objetivoInput) {
+        alert('Por favor, preencha peso, altura e objetivo corretamente.');
+        return;
+      }
+      
+      user.peso = pesoInput;
+      user.altura = alturaInput;
+      user.objetivo = objetivoInput;
+      
+      // Inicializa histórico com o peso atual se estiver vazio
+      if (pesos.length === 0 && user.peso) {
+        pesos.push(user.peso);
+      }
+      
+      atualizarStatusPerfil();
+      atualizarHistoricoVisual();
+      alert(`✅ Dados de ${user.nome} salvos! Shape GPT pronto para personalizar.`);
+    }
+    
+    // ---------- PLANO ALIMENTAR ESPECÍFICO ----------
+    function gerarPlanoIA() {
+      if (!user.nome || !user.peso) { 
+        alert('Salve seus dados primeiro (peso, altura e objetivo)!'); 
+        return; 
+      }
+      
+      const obj = user.objetivo.toLowerCase();
+      const peso = user.peso;
+      let plano = `🍽️ *PLANO ALIMENTAR PERSONALIZADO - ${user.nome}*\n\n`;
+      
+      if (obj.includes('perder') || obj.includes('emagrecer') || obj.includes('secar')) {
+        plano += `🎯 ESTRATÉGIA: DÉFICIT CALÓRICO CONTROLADO\n\n`;
+        plano += `☀️ CAFÉ DA MANHÃ (7h):\n`;
+        plano += `• 3 ovos mexidos com espinafre\n`;
+        plano += `• 1 fatia de pão integral\n`;
+        plano += `• 1 café sem açúcar\n`;
+        plano += `• 1 laranja\n\n`;
+        
+        plano += `🍚 ALMOÇO (12h):\n`;
+        plano += `• 150g de frango grelhado ou peixe\n`;
+        plano += `• 4 colheres de arroz integral\n`;
+        plano += `• 2 colheres de feijão\n`;
+        plano += `• Salada verde à vontade (alface, rúcula, agrião)\n`;
+        plano += `• 1 colher de azeite\n\n`;
+        
+        plano += `🥗 LANCHE TARDE (16h):\n`;
+        plano += `• 1 iogurte natural\n`;
+        plano += `• 1 colher de chia\n`;
+        plano += `• 1 maçã\n\n`;
+        
+        plano += `🌙 JANTAR (20h):\n`;
+        plano += `• 150g de carne magra ou ovo\n`;
+        plano += `• Sopa de legumes ou salada completa\n`;
+        plano += `• Abacate (1/4) para saciedade\n\n`;
+        
+        plano += `💧 HIDRATAÇÃO: ${Math.round(peso * 35)}ml de água/dia`;
+        
+      } else if (obj.includes('ganhar') || obj.includes('massa') || obj.includes('hipertrofia')) {
+        plano += `🎯 ESTRATÉGIA: SUPERÁVIT CALÓRICO LIMPO\n\n`;
+        plano += `☀️ CAFÉ DA MANHÃ (7h):\n`;
+        plano += `• 4 ovos mexidos\n`;
+        plano += `• 100g de aveia com banana\n`;
+        plano += `• 2 colheres de pasta de amendoim\n`;
+        plano += `• 1 copo de leite ou vitamina\n\n`;
+        
+        plano += `🍚 ALMOÇO (12h):\n`;
+        plano += `• 200g de carne vermelha ou frango\n`;
+        plano += `• 6 colheres de arroz branco\n`;
+        plano += `• 3 colheres de feijão\n`;
+        plano += `• Brócolis e cenoura cozidos\n`;
+        plano += `• 2 batatas médias ou mandioca\n\n`;
+        
+        plano += `🥗 PRÉ-TREINO (16h):\n`;
+        plano += `• 1 pão francês com ovo\n`;
+        plano += `• 1 banana\n`;
+        plano += `• 1 café\n\n`;
+        
+        plano += `💪 PÓS-TREINO (19h):\n`;
+        plano += `• Shake de whey (2 scoops)\n`;
+        plano += `• 1 colher de mel\n`;
+        plano += `• 1 pão doce ou tapioca\n\n`;
+        
+        plano += `🌙 JANTAR (21h):\n`;
+        plano += `• 200g de peixe ou frango\n`;
+        plano += `• Batata doce (2 médias)\n`;
+        plano += `• Salada completa\n`;
+        plano += `• 1 iogurte grego\n\n`;
+        
+        plano += `💧 HIDRATAÇÃO: ${Math.round(peso * 35)}ml de água/dia`;
+      } else {
+        plano += `🎯 ESTRATÉGIA: ALIMENTAÇÃO EQUILIBRADA\n\n`;
+        plano += `☀️ CAFÉ DA MANHÃ: Pão integral + ovo + fruta\n`;
+        plano += `🍚 ALMOÇO: Proteína magra + arroz + feijão + salada\n`;
+        plano += `🥗 LANCHE: Iogurte + granola + banana\n`;
+        plano += `🌙 JANTAR: Sopa caseira ou omelete com legumes\n`;
+        plano += `💧 HIDRATAÇÃO: ${Math.round(peso * 35)}ml de água/dia`;
+      }
+      
+      plano += `\n\n🍎 DICA EXTRA: Evite alimentos ultraprocessados e priorize comida de verdade!`;
+      document.getElementById('plano').innerHTML = plano.replace(/\n/g, '<br>');
+    }
+    
+    // ---------- TREINO MAIS ESPECÍFICO ----------
+    function gerarTreinoIA() {
+      if (!user.nome || !user.peso) { 
+        alert('Salve seus dados primeiro!'); 
+        return; 
+      }
+      
+      const obj = user.objetivo.toLowerCase();
+      let treino = `💪 *TREINO PERSONALIZADO - ${user.nome}*\n\n`;
+      
+      if (obj.includes('perder') || obj.includes('emagrecer')) {
+        treino += `🔥 FOCO: QUEIMA DE GORDURA E CONDICIONAMENTO\n\n`;
+        treino += `🏃‍♂️ AQUECIMENTO (10 min):\n`;
+        treino += `• Polichinelos - 3x30s\n`;
+        treino += `• Corrida leve - 5 min\n\n`;
+        
+        treino += `⚡ TREINO PRINCIPAL (40 min):\n`;
+        treino += `1️⃣ AGACHAMENTO SUMÔ - 4x15 repetições\n`;
+        treino += `2️⃣ FLEXÃO DE BRAÇO - 4x12 repetições\n`;
+        treino += `3️⃣ PULAR CORDA - 4x1 minuto\n`;
+        treino += `4️⃣ BURPEE - 3x10 repetições\n`;
+        treino += `5️⃣ PRANCHA - 3x30 segundos\n`;
+        treino += `6️⃣ AFUNDO - 4x12 cada perna\n\n`;
+        
+        treino += `🏁 FINALIZAÇÃO (10 min):\n`;
+        treino += `• HIIT: 30s corrida + 30s descanso (8 ciclos)\n`;
+        treino += `• Alongamento completo\n\n`;
+        
+        treino += `📅 FREQUÊNCIA: 5x por semana (segunda a sexta)\n`;
+        treino += `⏰ MELHOR HORÁRIO: Manhã (jejum) ou tarde (pós-almoço leve)`;
+        
+      } else {
+        treino += `🏋️ FOCO: HIPERTROFIA E FORÇA\n\n`;
+        treino += `🏃‍♂️ AQUECIMENTO (15 min):\n`;
+        treino += `• Corrida moderada - 10 min\n`;
+        treino += `• Mobilidade articular - 5 min\n\n`;
+        
+        treino += `⚡ TREINO ABC (alternar dias):\n\n`;
+        treino += `DIA A - PEITO E TRÍCEPS:\n`;
+        treino += `• Supino reto - 4x8-10\n`;
+        treino += `• Crucifixo - 4x12\n`;
+        treino += `• Tríceps corda - 4x12\n`;
+        treino += `• Paralelas - 3x10\n\n`;
+        
+        treino += `DIA B - COSTAS E BÍCEPS:\n`;
+        treino += `• Barra fixa - 4x8\n`;
+        treino += `• Remada curvada - 4x10\n`;
+        treino += `• Rosca direta - 4x12\n`;
+        treino += `• Rosca martelo - 4x12\n\n`;
+        
+        treino += `DIA C - PERNAS E OMBROS:\n`;
+        treino += `• Agachamento livre - 4x10\n`;
+        treino += `• Leg press - 4x12\n`;
+        treino += `• Desenvolvimento - 4x10\n`;
+        treino += `• Elevação lateral - 4x15\n\n`;
+        
+        treino += `💪 CARGA: 70-80% do máximo (8-12 repetições)\n`;
+        treino += `⏱️ DESCANSO: 60-90 segundos entre séries\n`;
+        treino += `📅 FREQUÊNCIA: 5x por semana + 2 dias de descanso ativo`;
+      }
+      
+      treino += `\n\n🎯 DICA: Descanse bem e mantenha a hidratação durante o treino!`;
+      document.getElementById('treino').innerHTML = treino.replace(/\n/g, '<br>');
+    }
+    
+    // ---------- MOTIVAÇÃO ALEATÓRIA ----------
+    function gerarMotivacaoIA() {
+      if (!user.nome) { 
+        alert('Salve seu nome primeiro!'); 
+        return; 
+      }
+      
+      const indiceAleatorio = Math.floor(Math.random() * frasesMotivacionais.length);
+      let frase = frasesMotivacionais[indiceAleatorio];
+      
+      // Adiciona toque personalizado
+      const mensagemCompleta = `${frase}\n\n— ${user.nome}, você consegue! 💪✨`;
+      document.getElementById('motivacao').innerHTML = mensagemCompleta;
+    }
+    
+    // ---------- CHAT COM CONTEXTO ----------
+    function chatIA() {
+      const pergunta = document.getElementById('chatInput').value.toLowerCase();
+      const inputField = document.getElementById('chatInput');
+      let resposta = '';
+      
+      if (!user.nome || !user.peso) {
+        resposta = "ℹ️ Antes de conversarmos, salve seu perfil (peso, altura e objetivo)! Assim o Shape GPT pode te ajudar melhor!";
+      } else {
+        const nome = user.nome;
+        const obj = user.objetivo;
+        const idade = user.idade;
+        
+        if (pergunta.includes('desanimado') || pergunta.includes('desmotivado') || pergunta.includes('cansado')) {
+          resposta = `${nome}, sei que está difícil, mas você tem ${idade} anos de força e determinação! 💪 Lembre-se: "${user.objetivo}" é seu objetivo. Respire fundo e faça 10 minutos de exercício leve hoje. Começar é o mais importante!`;
+        } else if (pergunta.includes('comer') || pergunta.includes('dieta') || pergunta.includes('fome')) {
+          if (obj.includes('perder')) {
+            resposta = `${nome}, para emagrecer com ${idade} anos, priorize proteínas magras, fibras e água. Faça 5-6 refeições pequenas ao dia. Evite beliscar entre refeições!`;
+          } else {
+            resposta = `${nome}, para ganhar massa aos ${idade} anos, coma carboidratos bons a cada 3h (batata doce, arroz, aveia). Nunca pule o pós-treino!`;
+          }
+        } else if (pergunta.includes('treino') || pergunta.includes('exercício')) {
+          resposta = `${nome}, seu foco é "${obj}". A consistência é chave! Treine 4-5x por semana, sempre respeitando o descanso muscular de 48h.`;
+        } else if (pergunta.includes('peso') || pergunta.includes('evolução')) {
+          if (pesos.length > 0) {
+            const evolucao = (pesos[pesos.length-1] - pesos[0]).toFixed(1);
+            resposta = `${nome}, seu progresso: ${evolucao > 0 ? 'ganhou' : 'perdeu'} ${Math.abs(evolucao)}kg desde o início. Continue firme! 📊`;
+          } else {
+            resposta = `${nome}, registre seu peso no acompanhamento para vermos sua evolução!`;
+          }
+        } else {
+          resposta = `${nome}, estou aqui para te ajudar com "${obj}". Pergunte sobre dieta, treino, motivação ou progresso! 💪✨`;
+        }
+      }
+      
+      document.getElementById('chatResposta').innerHTML = resposta;
+      inputField.value = '';
+    }
+    
+    // ---------- ACOMPANHAMENTO DE PESO ----------
+    function addPeso() {
+      const novo = parseFloat(document.getElementById('novoPeso').value);
+      if (isNaN(novo) || novo <= 0) { 
+        alert("Insira um peso válido (ex: 75.5)."); 
+        return; 
+      }
+      if (!user.peso) { 
+        alert("Salve o perfil primeiro para ter uma referência."); 
+        return; 
+      }
+      
+      pesos.push(novo);
+      document.getElementById('novoPeso').value = '';
+      atualizarHistoricoVisual();
+      
+      // Feedback automático
+      if (pesos.length >= 2) {
+        const ultimo = pesos[pesos.length-1];
+        const penultimo = pesos[pesos.length-2];
+        const diferenca = (ultimo - penultimo).toFixed(1);
+        if (diferenca > 0 && user.objetivo.toLowerCase().includes('perder')) {
+          setTimeout(() => {
+            document.getElementById('motivacao').innerHTML = `⚠️ Atenção ${user.nome}! Seu peso aumentou ${diferenca}kg. Revisite sua dieta e treino. Você consegue reverter! 💪`;
+          }, 500);
+        } else if (diferenca < 0 && user.objetivo.toLowerCase().includes('ganhar')) {
+          setTimeout(() => {
+            document.getElementById('motivacao').innerHTML = `ℹ️ ${user.nome}, seu peso reduziu ${Math.abs(diferenca)}kg. Aumente as calorias para ganhar massa! 🍚`;
+          }, 500);
+        }
+      }
+    }
+    
+    function atualizarHistoricoVisual() {
+      const divHist = document.getElementById('historico');
+      if (pesos.length === 0) {
+        divHist.innerHTML = 'Nenhum registro ainda. Comece adicionando seu peso atual!';
+        return;
+      }
+      
+      let str = '📈 HISTÓRICO DE PESO:<br>';
+      for (let i = 0; i < pesos.length; i++) {
+        str += `• Registro ${i+1}: ${pesos[i]} kg<br>`;
+      }
+      
+      if (pesos.length >= 2) {
+        const inicial = pesos[0];
+        const atual = pesos[pesos.length-1];
+        const diff = (atual - inicial).toFixed(1);
+        const seta = diff > 0 ? '📈' : (diff < 0 ? '📉' : '⚖️');
+        const mensagem = diff > 0 ? 'aumento' : (diff < 0 ? 'redução' : 'manutenção');
+        str += `<br>${seta} Variação total: ${Math.abs(diff)} kg de ${mensagem} desde o início.`;
+        
+        // Dica baseada no objetivo
+        if (user.objetivo && user.objetivo.toLowerCase().includes('perder') && diff > 0) {
+          str += `<br>⚠️ Dica: Ajuste sua dieta para déficit calórico.`;
+        } else if (user.objetivo && user.objetivo.toLowerCase().includes('ganhar') && diff < 0) {
+          str += `<br>⚠️ Dica: Aumente a ingestão de carboidratos e proteínas.`;
+        }
+      }
+      
+      divHist.innerHTML = str;
+    }
+    
+    // Enter no chat
+    document.addEventListener('DOMContentLoaded', function() {
+      const chatInput = document.getElementById('chatInput');
+      if (chatInput) {
+        chatInput.addEventListener('keypress', function(e) {
+          if(e.key === 'Enter') {
+            e.preventDefault();
+            chatIA();
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
